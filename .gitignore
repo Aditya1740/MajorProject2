@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+venv/
+.venv/
+env/
+
+# Models & weights (large files)
+*.pt
+*.pth
+*.onnx
+saved_models/*.pkl
+saved_models/*.pt
+yolov5s.pt
+yolov8s.pt
+
+# Keep eval JSON files
+!saved_models/*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/

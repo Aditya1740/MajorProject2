@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vision Monitor – Dynamic Model Switching</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo-icon">&#9673;</span>
+      <div>
+        <div class="header-title">Vision Monitor</div>
+        <div class="header-sub">AI Crowd Detection · Dynamic Model Switching</div>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('live')">&#9654; Live Monitor</button>
+      <button class="tab-btn" onclick="switchTab('analytics')">&#9642; Analytics</button>
+    </nav>
+    <div class="live-badge" id="liveBadge">&#9679; Live</div>
+  </header>
+
+  <!-- Live Monitor Tab -->
+  <div class="tab-content" id="tab-live">
+    <div class="live-grid">
+
+      <!-- Video Feed -->
+      <div class="card video-card">
+        <div class="card-header">
+          <span class="card-title">&#9654; Live Feed</span>
+          <button class="btn-heatmap" id="btnHeatmap" onclick="toggleHeatmap()">Heatmap OFF</button>
+        </div>
+        <div class="video-wrapper">
+          <img id="videoFeed" src="" alt="Live Feed" class="video-feed"/>
+          <div class="video-overlay" id="videoOverlay">
+            <span class="model-badge" id="modelBadge">MobileNet-SSD</span>
+            <span class="person-count" id="personCount">0 persons</span>
+          </div>
+        </div>
+        <div class="switch-log-section">
+          <div class="switch-log-title">Switch Log</div>
+          <div id="switchLog" class="switch-log"></div>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="control-col">
+
+        <!-- Model Control -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">&#9999; Model Control</span></div>
+          <div class="control-section">
+            <div class="auto-row">
+              <span class="label-text">Auto Switching</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoSwitch" checked onchange="toggleAutoSwitch()"/>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="label-text" style="margin-bottom:8px;opacity:.7;font-size:12px;">Active Detector</div>
+            <div class="model-buttons">
+              <button class="model-btn active" id="btnModel0" onclick="selectModel(0)">
+                &#9889; MobileNet-SSD<span class="model-speed">Fastest</span>
+              </button>
+              <button class="model-btn" id="btnModel1" onclick="selectModel(1)">
+                &#9679; YOLOv5s<span class="model-speed">Balanced</span>
+              </button>
+              <button class="model-btn" id="btnModel2" onclick="selectModel(2)">
+                &#9650; YOLOv8s<span class="model-speed">Accurate</span>
+              </button>
+            </div>
+            <div class="label-text" style="margin-top:12px;margin-bottom:6px;opacity:.7;font-size:12px;">Switcher Algorithm</div>
+            <select class="switcher-select" id="switcherMode" onchange="setSwitcherMode()">
+              <option value="races">RACES (Neural RL)</option>
+              <option value="xgboost">XGBoost Baseline</option>
+              <option value="rule">Rule-Based</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">&#9201; Performance</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-value" id="metFPS">0.0</div>
+              <div class="metric-label">FPS</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value" id="metLatency">0</div>
+              <div class="metric-label">Latency ms</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value" id="metConf">0%</div>
+              <div class="metric-label">Confidence</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-value" id="metCPU">0%</div>
+              <div class="metric-label">CPU</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crowd Status -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">&#128100; Crowd Status</span></div>
+          <div class="crowd-section">
+            <div class="crowd-count" id="crowdCount">0</div>
+            <div class="crowd-label">Persons Detected</div>
+            <div class="crowd-density-bar">
+              <div class="density-fill" id="densityFill" style="width:0%"></div>
+            </div>
+            <div class="crowd-tier" id="crowdTier">LOW</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Tab -->
+  <div class="tab-content hidden" id="tab-analytics">
+    <div class="analytics-grid">
+
+      <!-- Benchmark Charts -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="card-title">&#9650; Model Latency Comparison</span>
+          <button class="btn-benchmark" onclick="runBenchmark()">Run Benchmark</button>
+        </div>
+        <canvas id="chartLatency" height="180"></canvas>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header"><span class="card-title">&#9830; Model Confidence Comparison</span></div>
+        <canvas id="chartConfidence" height="180"></canvas>
+      </div>
+
+      <!-- Benchmark Table -->
+      <div class="card full-width">
+        <div class="card-header"><span class="card-title">&#9836; Live Benchmark – All Models on Same Frame</span></div>
+        <table class="bench-table" id="benchTable">
+          <thead><tr><th>Model</th><th>Persons</th><th>Latency (ms)</th><th>Avg Confidence</th></tr></thead>
+          <tbody id="benchBody">
+            <tr><td colspan="4" style="text-align:center;opacity:.5">Click Run Benchmark</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Confusion Matrix -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="card-title">&#9632; Confusion Matrix</span>
+          <span id="cmAccuracy" class="acc-badge"></span>
+        </div>
+        <div id="confusionMatrix" class="confusion-matrix"></div>
+      </div>
+
+      <!-- Precision/Recall/F1 -->
+      <div class="card chart-card">
+        <div class="card-header"><span class="card-title">&#9650; Precision / Recall / F1</span></div>
+        <canvas id="chartPRF1" height="180"></canvas>
+      </div>
+
+      <!-- Feature Importance/Sensitivity -->
+      <div class="card full-width">
+        <div class="card-header"><span class="card-title">&#9632; Feature Importance / Sensitivity</span></div>
+        <div class="feat-grid">
+          <div>
+            <div class="feat-subtitle">XGBoost Feature Importance</div>
+            <canvas id="chartFeatXGB" height="200"></canvas>
+          </div>
+          <div>
+            <div class="feat-subtitle">RACES Gradient Sensitivity</div>
+            <canvas id="chartFeatRACES" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

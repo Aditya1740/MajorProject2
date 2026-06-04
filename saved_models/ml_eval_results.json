@@ -1,0 +1,43 @@
+{
+  "accuracy": 0.973,
+  "confusion_matrix": [
+    [
+      158,
+      7,
+      0
+    ],
+    [
+      3,
+      179,
+      7
+    ],
+    [
+      0,
+      10,
+      636
+    ]
+  ],
+  "precision": [
+    0.9814,
+    0.9133,
+    0.9891
+  ],
+  "recall": [
+    0.9576,
+    0.9471,
+    0.9845
+  ],
+  "f1": [
+    0.9693,
+    0.9299,
+    0.9868
+  ],
+  "feature_importance": {
+    "person_count": 0.9319,
+    "avg_confidence": 0.0187,
+    "frame_complexity": 0.017,
+    "current_fps": 0.0154,
+    "cpu_usage": 0.0116,
+    "inference_time": 0.0055
+  }
+}

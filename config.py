@@ -1,0 +1,27 @@
+CONFIDENCE_THRESHOLD = 0.3
+LOW_CROWD_MAX = 3
+MEDIUM_CROWD_MAX = 8
+
+SWITCH_EVAL_INTERVAL = 15
+SWITCH_COOLDOWN = 30
+SOCKETIO_EMIT_INTERVAL = 0.05
+BENCHMARK_INTERVAL = 60
+
+HEATMAP_DECAY = 0.95
+HEATMAP_ALPHA = 0.45
+HEATMAP_SIGMA = 30
+
+CAMERA_WIDTH = 640
+CAMERA_HEIGHT = 480
+CAMERA_INDEX = 0
+
+MODEL_NAMES = ['mobilenet_ssd', 'yolov5', 'yolov8']
+MODEL_LABELS = ['MobileNet-SSD', 'YOLOv5s', 'YOLOv8s']
+
+XGBOOST_MODEL_PATH = 'saved_models/xgboost_switcher.json'
+XGBOOST_EVAL_PATH = 'saved_models/ml_eval_results.json'
+RACES_MODEL_PATH = 'saved_models/races_policy.pt'
+RACES_EVAL_PATH = 'saved_models/races_eval_results.json'
+
+N_TRAIN_SAMPLES = 5000
+TRAIN_TEST_SPLIT = 0.8
